@@ -1,0 +1,41 @@
+import { randomUUID } from "crypto";
+
+export interface HistoryItem {
+  id: string;
+  imageUrl: string;
+  prompt: string;
+  timestamp: string;
+  metadata: {
+    style: string;
+    bedrooms: number;
+    bathrooms: number;
+    additionalRooms: string[];
+    colorScheme: string;
+    specialFeatures: string[];
+    viewType: string;
+  };
+}
+
+export interface IStorage {
+  history: HistoryItem[];
+  addToHistory(item: HistoryItem): void;
+  getHistory(): HistoryItem[];
+}
+
+class MemStorage implements IStorage {
+  public history: HistoryItem[];
+
+  constructor() {
+    this.history = [];
+  }
+
+  addToHistory(item: HistoryItem): void {
+    this.history.push(item);
+  }
+
+  getHistory(): HistoryItem[] {
+    return this.history;
+  }
+}
+
+export const storage = new MemStorage();

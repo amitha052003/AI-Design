@@ -1,55 +1,41 @@
-import { type User, type InsertUser, type Drawing, type InsertDrawing } from "@shared/schema";
 import { randomUUID } from "crypto";
 
+export interface HistoryItem {
+  id: string;
+  imageUrl: string;
+  prompt: string;
+  timestamp: string;
+  metadata: {
+    style: string;
+    bedrooms: number;
+    bathrooms: number;
+    additionalRooms: string[];
+    colorScheme: string;
+    specialFeatures: string[];
+    viewType: string;
+  };
+}
+
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  createDrawing(drawing: InsertDrawing): Promise<Drawing>;
-  getDrawings(limit?: number): Promise<Drawing[]>;
+  history: HistoryItem[];
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private drawings: Map<string, Drawing>;
+  public history: HistoryItem[];
 
   constructor() {
-    this.users = new Map();
-    this.drawings = new Map();
+    this.history = [];
+  }
+}
+
+export const storage = new MemStorage();
+
+  getHistory(): HistoryItem[] {
+    return this.history;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
-  }
-
-  async createDrawing(insertDrawing: InsertDrawing): Promise<Drawing> {
-    const id = randomUUID();
-    const drawing: Drawing = {
-      ...insertDrawing,
-      id,
-      createdAt: new Date(),
-    };
-    this.drawings.set(id, drawing);
-    return drawing;
-  }
-
-  async getDrawings(limit: number = 20): Promise<Drawing[]> {
-    const drawings = Array.from(this.drawings.values());
-    drawings.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    return drawings.slice(0, limit);
+  addToHistory(item: HistoryItem): void {
+    this.history.push(item);
   }
 }
 
