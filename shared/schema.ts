@@ -36,5 +36,13 @@ export const insertDrawingSchema = createInsertSchema(architecturalDrawings).omi
   createdAt: true,
 });
 
+export const generateDrawingRequestSchema = createInsertSchema(architecturalDrawings).omit({
+  id: true,
+  createdAt: true,
+  imageUrl: true,
+  prompt: true,
+});
+
 export type InsertDrawing = z.infer<typeof insertDrawingSchema>;
+export type GenerateDrawingRequest = z.infer<typeof generateDrawingRequestSchema>;
 export type Drawing = typeof architecturalDrawings.$inferSelect;

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertDrawingSchema } from "@shared/schema";
+import { generateDrawingRequestSchema } from "@shared/schema";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -11,7 +11,7 @@ const openai = new OpenAI({
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/generate", async (req, res) => {
     try {
-      const validatedData = insertDrawingSchema.parse(req.body);
+      const validatedData = generateDrawingRequestSchema.parse(req.body);
       
       const {
         style,
