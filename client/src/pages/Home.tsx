@@ -8,7 +8,6 @@ import SpecialFeaturesToggle from "@/components/SpecialFeaturesToggle";
 import ViewTypeSelector from "@/components/ViewTypeSelector";
 import GenerateButton from "@/components/GenerateButton";
 import DisplayCanvas from "@/components/DisplayCanvas";
-import HistoryPanel, { HistoryItem } from "@/components/HistoryPanel";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -25,7 +24,6 @@ export default function Home() {
     imageUrl: string;
     timestamp: string;
   } | null>(null);
-  const [history, setHistory] = useState<HistoryItem[]>([]);
 
   const handleGenerate = () => {
     console.log("Generate clicked with config:", {
@@ -47,31 +45,8 @@ export default function Home() {
       };
 
       setCurrentDrawing(newDrawing);
-
-      const historyItem: HistoryItem = {
-        id: Date.now().toString(),
-        imageUrl: newDrawing.imageUrl,
-        viewType,
-        style,
-        timestamp: new Date().toISOString(),
-      };
-      setHistory([historyItem, ...history].slice(0, 20));
-
       setIsGenerating(false);
     }, 2000);
-  };
-
-  const handleHistoryClick = (item: HistoryItem) => {
-    setCurrentDrawing({
-      imageUrl: item.imageUrl,
-      timestamp: new Date(item.timestamp).toLocaleString(),
-    });
-    setStyle(item.style);
-    setViewType(item.viewType);
-  };
-
-  const handleClearHistory = () => {
-    setHistory([]);
   };
 
   return (
@@ -131,7 +106,7 @@ export default function Home() {
 
         <div className="flex-1 flex flex-col overflow-hidden">
           <ScrollArea className="flex-1">
-            <div className="p-8 max-w-5xl mx-auto">
+            <div className="p-8 max-w-6xl mx-auto">
               <div className="mb-6">
                 <h2 className="text-2xl font-bold mb-2">Your Architectural Design</h2>
                 <p className="text-sm text-muted-foreground">
@@ -150,14 +125,6 @@ export default function Home() {
             </div>
           </ScrollArea>
         </div>
-
-        <Card className="w-[320px] border-l border-t-0 rounded-none">
-          <HistoryPanel
-            items={history}
-            onItemClick={handleHistoryClick}
-            onClearAll={handleClearHistory}
-          />
-        </Card>
       </div>
     </div>
   );
