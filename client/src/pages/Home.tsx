@@ -25,7 +25,7 @@ export default function Home() {
     timestamp: string;
   } | null>(null);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     console.log("Generate clicked with config:", {
       style,
       bedrooms,
@@ -38,15 +38,40 @@ export default function Home() {
 
     setIsGenerating(true);
 
-    setTimeout(() => {
-      const newDrawing = {
-        imageUrl: `https://placehold.co/1200x675/e8e8e0/808078?text=${encodeURIComponent(viewType.replace("-", " ").toUpperCase())}`,
-        timestamp: new Date().toLocaleString(),
-      };
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          style,
+          bedrooms,
+          bathrooms,
+          additionalRooms,
+          colorScheme,
+          specialFeatures,
+          viewType,
+        }),
+      });
 
-      setCurrentDrawing(newDrawing);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to generate image");
+      }
+
+      const drawing = await response.json();
+
+      setCurrentDrawing({
+        imageUrl: drawing.imageUrl,
+        timestamp: new Date(drawing.createdAt).toLocaleString(),
+      });
+    } catch (error: any) {
+      console.error("Error generating image:", error);
+      alert(`Failed to generate image: ${error.message}`);
+    } finally {
       setIsGenerating(false);
-    }, 2000);
+    }
   };
 
   return (
